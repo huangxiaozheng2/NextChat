@@ -195,7 +195,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.3,
+    version: 4.4,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -265,6 +265,10 @@ export const useAppConfig = createPersistStore(
       if (version < 4.3) {
         state.models = DEFAULT_MODELS as any;
         state.customModels = "";
+      }
+
+      if (version < 4.4) {
+        state.models = DEFAULT_MODELS as any;
       }
 
       return state as any;
