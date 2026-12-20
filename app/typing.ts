@@ -14,6 +14,8 @@ export type DalleStyle = "vivid" | "natural";
 
 export type ModelSize =
   | "1024x1024"
+  | "1536x1024"
+  | "1024x1536"
   | "1792x1024"
   | "1024x1792"
   | "768x1344"
