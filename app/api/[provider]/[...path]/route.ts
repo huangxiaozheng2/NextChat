@@ -63,7 +63,10 @@ async function handle(
 export const GET = handle;
 export const POST = handle;
 
-export const runtime = "edge";
+// Edge runtime hard-caps around 30s and returns Vercel 504.
+// Image generation (gpt-image-2.6-*) needs a Node.js function with a longer limit.
+export const runtime = "nodejs";
+export const maxDuration = 300;
 export const preferredRegion = [
   "arn1",
   "bom1",
