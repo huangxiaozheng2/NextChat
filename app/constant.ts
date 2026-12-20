@@ -525,49 +525,27 @@ const anthropicModels = [
   "claude-haiku-5-5",
 ];
 
-const baiduModels = [
+const baiduModels: string[] = [];
 
-];
+const bytedanceModels: string[] = [];
 
-const bytedanceModels = [
+const alibabaModes: string[] = [];
 
-];
+const tencentModels: string[] = [];
 
-const alibabaModes = [
+const moonshotModels: string[] = [];
 
-];
+const iflytekModels: string[] = [];
 
-const tencentModels = [
+const deepseekModels: string[] = [];
 
-];
+const xAIModes: string[] = [];
 
-const moonshotModels = [
+const chatglmModels: string[] = [];
 
-];
+const siliconflowModels: string[] = [];
 
-const iflytekModels = [
-
-];
-
-const deepseekModels = [
-
-];
-
-const xAIModes = [
-
-];
-
-const chatglmModels = [
-
-];
-
-const siliconflowModels = [
-
-];
-
-const ai302Models = [
-
-];
+const ai302Models: string[] = [];
 
 let seq = 1000; // 内置的模型序号生成器从1000开始
 export const DEFAULT_MODELS = [
