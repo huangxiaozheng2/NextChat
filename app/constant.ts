@@ -479,7 +479,9 @@ export const VISION_MODEL_REGEXES = [
   /gpt-6/,
   /claude-(fable|mythos|opus|sonnet|haiku)-5/,
   /gemini-4/,
+  /gemini-3/,
   /gemini-helium/,
+  /gemini-pro-orchestrator/,
 ];
 
 export const EXCLUDE_VISION_MODEL_REGEXES = [/claude-3-5-haiku-20241022/];
@@ -497,6 +499,12 @@ const MODEL_DISPLAY_NAMES: Record<string, string> = {
   "gemini-4-carbon": "Gemini 4 Carbon",
   "gemini-helium": "Gemini Helium",
   "gemini-4-hydrogen": "Gemini 4 Hydrogen",
+  "gemini-pro-orchestrator": "Orchestrator",
+  "gemini-4-argon": "Gemini 4 Argon",
+  "gemini-3.8-flash": "Gemini 3.8 Flash",
+  "gemini-3.7-flash": "Gemini 3.7 Flash",
+  "gemini-3.6-flash": "Gemini 3.6 Flash",
+  "gemini-3.1-pro-preview": "Gemini 3.1 Pro",
   "claude-fable-5-2": "Claude Fable 5.2",
   "claude-mythos-5-2": "Claude Mythos 5.2",
   "claude-opus-5-5": "Claude Opus 5.5",
@@ -519,6 +527,14 @@ const googleModels = [
   "gemini-4-carbon",
   "gemini-helium",
   "gemini-4-hydrogen",
+  "gemini-pro-orchestrator",
+  "gemini-4-argon",
+  "gemini-3.8-flash",
+  "gemini-3.7-flash",
+  "gemini-3.6-flash",
+  "gemini-3.1-pro-preview",
+  "claude-sonnet-5-5",
+  "claude-opus-5-5",
 ];
 
 const anthropicModels = [
