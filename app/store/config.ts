@@ -195,7 +195,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.2,
+    version: 4.3,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -260,6 +260,11 @@ export const useAppConfig = createPersistStore(
         state.customModels = "";
         state.modelConfig.model = "gpt-6.3-astra";
         state.modelConfig.providerName = ServiceProvider.OpenAI;
+      }
+
+      if (version < 4.3) {
+        state.models = DEFAULT_MODELS as any;
+        state.customModels = "";
       }
 
       return state as any;
