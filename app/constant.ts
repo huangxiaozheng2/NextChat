@@ -491,6 +491,8 @@ const MODEL_DISPLAY_NAMES: Record<string, string> = {
   "gpt-6.1-terra": "GPT-6.1 Terra",
   "gpt-6.1-sol": "GPT-6.1 Sol",
   "gpt-6-luna": "GPT-6 Luna",
+  "gpt-image-2.6-flare": "GPT Image 2.6 Flare",
+  "gpt-image-2.6-sunburst": "GPT Image 2.6 Sunburst",
   "gemini-4-neon": "Gemini 4 Neon",
   "gemini-4-carbon": "Gemini 4 Carbon",
   "gemini-helium": "Gemini Helium",
@@ -508,6 +510,8 @@ const openaiModels = [
   "gpt-6.1-terra",
   "gpt-6.1-sol",
   "gpt-6-luna",
+  "gpt-image-2.6-flare",
+  "gpt-image-2.6-sunburst",
 ];
 
 const googleModels = [
