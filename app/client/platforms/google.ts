@@ -157,7 +157,7 @@ export class GeminiProApi implements LLMApi {
         //   "Title"
         // ],
         temperature: modelConfig.temperature,
-        maxOutputTokens: modelConfig.max_tokens,
+        maxOutputTokens: Math.min(modelConfig.max_tokens || 0, 128000),
         topP: modelConfig.top_p,
         // "topK": modelConfig.top_k,
       },
