@@ -21,7 +21,7 @@ export function trimTopic(topic: string) {
     topic
       // fix for gemini
       .replace(/^["“”*]+|["“”*]+$/g, "")
-      .replace(/[，。！？”“"、,.!?*]*$/, "")
+      .replace(/[，。！？“”"、,.!?*]*$/, "")
   );
 }
 
@@ -296,11 +296,16 @@ export function isDalle3(model: string) {
   return "dall-e-3" === model;
 }
 
+export function isImageModel(model: string) {
+  return isDalle3(model) || model.startsWith("gpt-image");
+}
+
 export function getTimeoutMSByModel(model: string) {
   model = model.toLowerCase();
   if (
     model.startsWith("dall-e") ||
     model.startsWith("dalle") ||
+    model.startsWith("gpt-image") ||
     model.startsWith("o1") ||
     model.startsWith("o3") ||
     model.includes("deepseek-r") ||
@@ -311,6 +316,9 @@ export function getTimeoutMSByModel(model: string) {
 }
 
 export function getModelSizes(model: string): ModelSize[] {
+  if (model.startsWith("gpt-image")) {
+    return ["1024x1024", "1536x1024", "1024x1536"];
+  }
   if (isDalle3(model)) {
     return ["1024x1024", "1792x1024", "1024x1792"];
   }
