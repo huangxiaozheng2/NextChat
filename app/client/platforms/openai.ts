@@ -41,6 +41,7 @@ import {
   getMessageTextContent,
   isVisionModel,
   isDalle3 as _isDalle3,
+  isImageModel as _isImageModel,
   getTimeoutMSByModel,
 } from "@/app/utils";
 import { fetch } from "@/app/utils/stream";
@@ -72,12 +73,18 @@ export interface RequestPayload {
 export interface DalleRequestPayload {
   model: string;
   prompt: string;
-  response_format: "url" | "b64_json";
+  response_format?: "url" | "b64_json";
   n: number;
   size: ModelSize;
-  quality: DalleQuality;
-  style: DalleStyle;
+  quality?: string;
+  style?: DalleStyle;
 }
+
+const GPT_IMAGE_SIZES: ModelSize[] = [
+  "1024x1024",
+  "1536x1024",
+  "1024x1536",
+];
 
 export class ChatGPTApi implements LLMApi {
   private disableListModels = true;
@@ -195,6 +202,7 @@ export class ChatGPTApi implements LLMApi {
 
     let requestPayload: RequestPayload | DalleRequestPayload;
 
+    const isImageGen = _isImageModel(options.config.model);
     const isDalle3 = _isDalle3(options.config.model);
     const isO1OrO3 =
       options.config.model.startsWith("o1") ||
@@ -203,20 +211,35 @@ export class ChatGPTApi implements LLMApi {
     const isGpt5 =
       options.config.model.startsWith("gpt-5") ||
       options.config.model.startsWith("gpt-6");
-    if (isDalle3) {
+    if (isImageGen) {
       const prompt = getMessageTextContent(
         options.messages.slice(-1)?.pop() as any,
       );
-      requestPayload = {
-        model: options.config.model,
-        prompt,
-        // URLs are only valid for 60 minutes after the image has been generated.
-        response_format: "b64_json", // using b64_json, and save image in CacheStorage
-        n: 1,
-        size: options.config?.size ?? "1024x1024",
-        quality: options.config?.quality ?? "standard",
-        style: options.config?.style ?? "vivid",
-      };
+      if (options.config.model.startsWith("gpt-image")) {
+        const requestedSize = options.config?.size;
+        const size = GPT_IMAGE_SIZES.includes(requestedSize as ModelSize)
+          ? (requestedSize as ModelSize)
+          : "1024x1024";
+        // GPT Image models reject response_format and DALL-E quality/style.
+        requestPayload = {
+          model: options.config.model,
+          prompt,
+          n: 1,
+          size,
+          quality: "auto",
+        };
+      } else {
+        requestPayload = {
+          model: options.config.model,
+          prompt,
+          // URLs are only valid for 60 minutes after the image has been generated.
+          response_format: "b64_json", // using b64_json, and save image in CacheStorage
+          n: 1,
+          size: options.config?.size ?? "1024x1024",
+          quality: options.config?.quality ?? "standard",
+          style: options.config?.style ?? "vivid",
+        };
+      }
     } else {
       const visionModel = isVisionModel(options.config.model);
       const messages: ChatOptions["messages"] = [];
@@ -271,7 +294,7 @@ export class ChatGPTApi implements LLMApi {
 
     console.log("[Request] openai payload: ", requestPayload);
 
-    const shouldStream = !isDalle3 && !!options.config.stream;
+    const shouldStream = !isImageGen && !!options.config.stream;
     const controller = new AbortController();
     options.onController?.(controller);
 
@@ -297,14 +320,14 @@ export class ChatGPTApi implements LLMApi {
             model?.provider?.providerName === ServiceProvider.Azure,
         );
         chatPath = this.path(
-          (isDalle3 ? Azure.ImagePath : Azure.ChatPath)(
+          (isImageGen ? Azure.ImagePath : Azure.ChatPath)(
             (model?.displayName ?? model?.name) as string,
             useCustomConfig ? useAccessStore.getState().azureApiVersion : "",
           ),
         );
       } else {
         chatPath = this.path(
-          isDalle3 ? OpenaiPath.ImagePath : OpenaiPath.ChatPath,
+          isImageGen ? OpenaiPath.ImagePath : OpenaiPath.ChatPath,
         );
       }
       if (shouldStream) {
