@@ -216,8 +216,9 @@ function CustomCode(props: { children: any; className?: string }) {
         className={clsx(props?.className)}
         ref={ref}
         style={{
-          maxHeight: enableCodeFold && collapsed ? "400px" : "none",
-          overflowY: "hidden",
+          display: "block",
+          maxHeight: enableCodeFold && collapsed ? "240px" : "none",
+          overflow: enableCodeFold && collapsed ? "hidden" : "auto",
         }}
       >
         {props.children}
