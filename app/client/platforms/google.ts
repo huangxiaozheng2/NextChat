@@ -61,14 +61,25 @@ export class GeminiProApi implements LLMApi {
   extractMessage(res: any) {
     console.log("[Response] gemini-pro response: ", res);
 
-    const getTextFromParts = (parts: any[]) => {
+    const formatParts = (parts: any[]) => {
       if (!Array.isArray(parts)) return "";
-
-      return parts
-        .map((part) => part?.text || "")
-        .filter((text) => text.trim() !== "")
-        .join("\n\n");
+      const thoughts: string[] = [];
+      const texts: string[] = [];
+      for (const part of parts) {
+        const text = part?.text || "";
+        if (!text.trim()) continue;
+        if (part.thought === true) thoughts.push(text);
+        else texts.push(text);
+      }
+      let out = "";
+      if (thoughts.length) {
+        out += ":::thinking\n" + thoughts.join("\n\n") + "\n:::\n\n";
+      }
+      out += texts.join("\n\n");
+      return out;
     };
+
+    const getTextFromParts = (parts: any[]) => formatParts(parts);
 
     let content = "";
     if (Array.isArray(res)) {
@@ -206,6 +217,7 @@ export class GeminiProApi implements LLMApi {
       );
 
       if (shouldStream) {
+        let inThinking = false;
         const [tools, funcs] = usePluginStore
           .getState()
           .getAsTools(
@@ -241,10 +253,22 @@ export class GeminiProApi implements LLMApi {
                 },
               });
             }
-            return chunkJson?.candidates
-              ?.at(0)
-              ?.content.parts?.map((part: { text: string }) => part.text)
-              .join("\n\n");
+            const parts = chunkJson?.candidates?.at(0)?.content?.parts || [];
+            let out = "";
+            for (const part of parts) {
+              const t = part?.text || "";
+              if (!t) continue;
+              const isThought = part.thought === true;
+              if (isThought && !inThinking) {
+                out += ":::thinking\n";
+                inThinking = true;
+              } else if (!isThought && inThinking) {
+                out += "\n:::\n";
+                inThinking = false;
+              }
+              out += t;
+            }
+            return out;
           },
           // processToolMessage, include tool_calls message and tool call results
           (
