@@ -269,7 +269,10 @@ export class ChatGPTApi implements LLMApi {
         delete requestPayload.top_p;
         delete requestPayload.presence_penalty;
         delete requestPayload.frequency_penalty;
-        requestPayload.max_completion_tokens = modelConfig.max_tokens;
+        requestPayload.max_completion_tokens = Math.max(
+          modelConfig.max_tokens || 0,
+          128000,
+        );
       }
 
       if (isO1OrO3) {
@@ -282,7 +285,10 @@ export class ChatGPTApi implements LLMApi {
         });
 
         // o1/o3 uses max_completion_tokens to control the number of tokens (https://platform.openai.com/docs/guides/reasoning#controlling-costs)
-        requestPayload["max_completion_tokens"] = modelConfig.max_tokens;
+        requestPayload["max_completion_tokens"] = Math.max(
+          modelConfig.max_tokens || 0,
+          128000,
+        );
       }
 
 
