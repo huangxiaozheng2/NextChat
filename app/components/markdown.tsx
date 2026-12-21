@@ -267,6 +267,20 @@ function tryWrapHtmlCode(text: string) {
     );
 }
 
+function splitThinking(content: string) {
+  const open = ":::thinking\n";
+  const close = "\n:::";
+  if (!content.startsWith(open)) return { thinking: "", rest: content };
+  const end = content.indexOf(close, open.length);
+  if (end === -1) {
+    return { thinking: content.slice(open.length), rest: "" };
+  }
+  const thinking = content.slice(open.length, end);
+  let rest = content.slice(end + close.length);
+  if (rest.startsWith("\n")) rest = rest.slice(1);
+  return { thinking, rest };
+}
+
 function _MarkDownContent(props: { content: string }) {
   const escapedContent = useMemo(() => {
     return tryWrapHtmlCode(escapeBrackets(props.content));
@@ -329,6 +343,7 @@ export function Markdown(
   } & React.DOMAttributes<HTMLDivElement>,
 ) {
   const mdRef = useRef<HTMLDivElement>(null);
+  const { thinking, rest } = splitThinking(props.content || "");
 
   return (
     <div
@@ -345,7 +360,25 @@ export function Markdown(
       {props.loading ? (
         <LoadingIcon />
       ) : (
-        <MarkdownContent content={props.content} />
+        <>
+          {thinking ? (
+            <details
+              style={{
+                marginBottom: 8,
+                opacity: 0.75,
+                border: "1px solid var(--border-in-light, #ddd)",
+                borderRadius: 8,
+                padding: "4px 10px",
+              }}
+            >
+              <summary style={{ cursor: "pointer", userSelect: "none" }}>
+                思考过程
+              </summary>
+              <MarkdownContent content={thinking} />
+            </details>
+          ) : null}
+          {rest ? <MarkdownContent content={rest} /> : null}
+        </>
       )}
     </div>
   );
