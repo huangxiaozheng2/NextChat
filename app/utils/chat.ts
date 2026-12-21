@@ -221,11 +221,6 @@ export function stream(
 
   const finish = () => {
     if (!finished) {
-      if (isInThinkingMode) {
-        if (!remainText.endsWith("\n")) remainText += "\n";
-        remainText += ":::\n";
-        isInThinkingMode = false;
-      }
       if (!running && runTools.length > 0) {
         const toolCallMessage = {
           role: "assistant",
@@ -452,6 +447,11 @@ export function streamWithThink(
 
   const finish = () => {
     if (!finished) {
+      if (isInThinkingMode) {
+        if (!remainText.endsWith("\n")) remainText += "\n";
+        remainText += ":::\n";
+        isInThinkingMode = false;
+      }
       if (!running && runTools.length > 0) {
         const toolCallMessage = {
           role: "assistant",
