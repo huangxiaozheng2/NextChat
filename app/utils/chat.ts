@@ -221,6 +221,11 @@ export function stream(
 
   const finish = () => {
     if (!finished) {
+      if (isInThinkingMode) {
+        if (!remainText.endsWith("\n")) remainText += "\n";
+        remainText += ":::\n";
+        isInThinkingMode = false;
+      }
       if (!running && runTools.length > 0) {
         const toolCallMessage = {
           role: "assistant",
@@ -620,29 +625,20 @@ export function streamWithThink(
           lastIsThinking = chunk.isThinking;
 
           if (chunk.isThinking) {
-            // If in thinking mode
             if (!isInThinkingMode || isThinkingChanged) {
-              // If this is a new thinking block or mode changed, add prefix
               isInThinkingMode = true;
-              if (remainText.length > 0) {
+              if (remainText.length > 0 && !remainText.endsWith("\n")) {
                 remainText += "\n";
               }
-              remainText += "> " + chunk.content;
+              remainText += ":::thinking\n" + chunk.content;
             } else {
-              // Handle newlines in thinking content
-              if (chunk.content.includes("\n\n")) {
-                const lines = chunk.content.split("\n\n");
-                remainText += lines.join("\n\n> ");
-              } else {
-                remainText += chunk.content;
-              }
+              remainText += chunk.content;
             }
           } else {
-            // If in normal mode
             if (isInThinkingMode || isThinkingChanged) {
-              // If switching from thinking mode to normal mode
               isInThinkingMode = false;
-              remainText += "\n\n" + chunk.content;
+              if (!remainText.endsWith("\n")) remainText += "\n";
+              remainText += ":::\n" + chunk.content;
             } else {
               remainText += chunk.content;
             }
