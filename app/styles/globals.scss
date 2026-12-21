@@ -308,7 +308,9 @@ pre {
   .show-hide-button {
     border-radius: 10px;
     position: absolute;
-    inset: 0 0 auto 0;
+    left: 0;
+    right: 0;
+    bottom: 8px;
     width: 100%;
     margin: auto;
     height: fit-content;
@@ -317,8 +319,7 @@ pre {
     pointer-events: none;
     button{
       pointer-events: auto;
-      margin-top: 3em;
-      margin-bottom: 4em;
+      margin: 0;
       padding: 5px 16px;
       border: 0;
       cursor: pointer;
