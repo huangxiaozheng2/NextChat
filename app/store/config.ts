@@ -68,7 +68,7 @@ export const DEFAULT_CONFIG = {
     providerName: "OpenAI" as ServiceProvider,
     temperature: 0.5,
     top_p: 1,
-    max_tokens: 4000,
+    max_tokens: 128000,
     presence_penalty: 0,
     frequency_penalty: 0,
     sendMemory: true,
@@ -195,7 +195,7 @@ export const useAppConfig = createPersistStore(
   }),
   {
     name: StoreKey.Config,
-    version: 4.4,
+    version: 4.5,
 
     merge(persistedState, currentState) {
       const state = persistedState as ChatConfig | undefined;
@@ -269,6 +269,9 @@ export const useAppConfig = createPersistStore(
 
       if (version < 4.4) {
         state.models = DEFAULT_MODELS as any;
+      }
+      if (version < 4.5) {
+        state.modelConfig.max_tokens = 128000;
       }
 
       return state as any;
